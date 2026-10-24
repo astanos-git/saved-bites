@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saved Bites</title>
+<meta name="description" content="A personal cookbook of recipes saved from Instagram.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#F1EEE4;
+    --surface:#FBF9F3;
+    --surface-2:#F6F2E8;
+    --text:#221F19;
+    --text-muted:#6E6858;
+    --border:#DDD5C3;
+    --accent:#C4841F;
+    --accent-ink:#7A5313;
+    --accent-soft:#EFD9AF;
+    --sage:#5F7D5C;
+    --sage-soft:#DEE7D8;
+    --berry:#A34F58;
+    --berry-soft:#EFD9DB;
+    --shadow: 0 1px 2px rgba(34,31,25,0.06), 0 8px 24px -12px rgba(34,31,25,0.18);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1A1812;
+      --surface:#232019;
+      --surface-2:#2A271E;
+      --text:#EDE7D8;
+      --text-muted:#A39C89;
+      --border:#3A3628;
+      --accent:#E3A94A;
+      --accent-ink:#F5CE8E;
+      --accent-soft:#4A3B1E;
+      --sage:#8FAE8A;
+      --sage-soft:#324236;
+      --berry:#D08088;
+      --berry-soft:#452A2E;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 28px -12px rgba(0,0,0,0.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1A1812; --surface:#232019; --surface-2:#2A271E; --text:#EDE7D8;
+    --text-muted:#A39C89; --border:#3A3628; --accent:#E3A94A; --accent-ink:#F5CE8E;
+    --accent-soft:#4A3B1E; --sage:#8FAE8A; --sage-soft:#324236; --berry:#D08088;
+    --berry-soft:#452A2E;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 28px -12px rgba(0,0,0,0.55);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Karla',ui-sans-serif,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;}
+  [hidden]{display:none!important;}
+  ::selection{ background:var(--accent-soft); }
+
+  h1,h2,h3,.display{ font-family:'Fraunces',ui-serif,Georgia,serif; font-weight:600; text-wrap:balance; margin:0; }
+  .mono{ font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  a{ color:var(--accent-ink); }
+  button{ font-family:inherit; cursor:pointer; }
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:0.45em;
+    padding:0.62em 1.05em; border-radius:999px; border:1px solid transparent;
+    font-weight:600; font-size:0.92rem; background:none; color:var(--text);
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+    text-decoration:none;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--accent); color:#2A1B03; }
+  .btn-primary:hover{ background:var(--accent-ink); color:#1A1105; }
+  .btn-ghost{ border-color:var(--border); }
+  .btn-ghost:hover{ background:var(--surface-2); }
+
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .top-inner{
+    max-width:1180px; margin:0 auto; padding:18px 24px;
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:baseline; gap:0.5em; margin-right:auto; }
+  .brand .display{ font-size:1.5rem; }
+  .brand .tag{ font-size:0.78rem; color:var(--text-muted); font-family:'Karla'; }
+
+  .search{ position:relative; flex:1 1 260px; max-width:420px; }
+  .search input{
+    width:100%; padding:0.62em 1em 0.62em 2.3em; border-radius:999px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-family:inherit; font-size:0.92rem;
+  }
+  .search svg{ position:absolute; left:0.85em; top:50%; transform:translateY(-50%); opacity:0.55; }
+
+  .chipbar{
+    max-width:1180px; margin:0 auto; padding:0 24px 16px;
+    display:flex; gap:8px; overflow-x:auto; scrollbar-width:thin;
+  }
+  .chip{
+    flex:none; padding:0.4em 0.9em; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text-muted); font-size:0.82rem; font-weight:600;
+    letter-spacing:0.01em;
+  }
+  .chip[data-active="true"]{ background:var(--sage-soft); color:var(--sage); border-color:transparent; }
+
+  main{ max-width:1180px; margin:0 auto; padding:8px 24px 80px; }
+  .count-row{ display:flex; align-items:center; justify-content:space-between; margin:8px 0 18px; color:var(--text-muted); font-size:0.86rem; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:18px; }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden; text-align:left; display:flex; flex-direction:column;
+    box-shadow:var(--shadow); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover{ transform:translateY(-2px); }
+  .card .photo-placeholder{
+    width:100%; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--surface-2), var(--accent-soft));
+    color:var(--accent-ink); font-size:3.4rem; line-height:1;
+  }
+  .card-body{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .card h3{ font-size:1.08rem; line-height:1.25; }
+  .example-badge{
+    font-family:'Karla'; font-size:0.68rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.06em; color:var(--accent-ink); background:var(--accent-soft);
+    border-radius:999px; padding:0.2em 0.6em; align-self:flex-start;
+  }
+  .meta-row{ display:flex; gap:12px; color:var(--text-muted); font-size:0.78rem; }
+  .meta-row span{ display:inline-flex; align-items:center; gap:0.35em; }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:6px; }
+  .tag{ font-size:0.72rem; font-weight:700; padding:0.22em 0.6em; border-radius:999px; background:var(--sage-soft); color:var(--sage); }
+  .card-foot{ display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-top:1px solid var(--border); background:var(--surface-2); }
+  .ig-link{ display:inline-flex; align-items:center; gap:0.4em; font-size:0.78rem; font-weight:600; color:var(--text-muted); text-decoration:none; }
+  .ig-link:hover{ color:var(--accent-ink); }
+  .card-open{ background:none; border:none; padding:0; text-align:left; color:inherit; font:inherit; width:100%; }
+
+  .empty{ text-align:center; padding:80px 20px; color:var(--text-muted); }
+  .empty h2{ font-size:1.4rem; color:var(--text); margin-bottom:8px; }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,17,10,0.5);
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:5vh 16px; overflow-y:auto; z-index:50;
+  }
+  .overlay[hidden]{ display:none; }
+  .modal{ background:var(--surface); border-radius:18px; max-width:640px; width:100%; box-shadow:var(--shadow); border:1px solid var(--border); }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 24px; border-bottom:1px solid var(--border); }
+  .modal-head h2{ font-size:1.25rem; }
+  .modal-close{ background:none; border:none; font-size:1.3rem; color:var(--text-muted); line-height:1; padding:4px; }
+  .modal-close:hover{ color:var(--text); }
+  .modal-body{ padding:22px 24px; display:flex; flex-direction:column; gap:18px; }
+  .modal-foot{ display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:16px 24px 22px; }
+
+  .detail-meta{ display:flex; gap:18px; color:var(--text-muted); font-size:0.85rem; flex-wrap:wrap; }
+  .detail-section h4{ font-family:'Karla'; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px; }
+  .detail-section ul, .detail-section ol{ margin:0; padding-left:1.3em; display:flex; flex-direction:column; gap:6px; }
+  .detail-section p{ margin:0; white-space:pre-wrap; line-height:1.6; }
+  .detail-notes{ font-size:0.88rem; color:var(--text-muted); font-style:italic; }
+
+  footer.site-foot{
+    max-width:1180px; margin:0 auto; padding:0 24px 60px; color:var(--text-muted); font-size:0.8rem;
+  }
+  footer.site-foot a{ color:var(--text-muted); text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="display">Saved Bites</span>
+      <span class="tag">your recipes, off the Instagram treadmill</span>
+    </div>
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" placeholder="Search titles, ingredients, tags…" autocomplete="off">
+    </div>
+    <a class="btn btn-primary" href="https://claude.ai/code/artifact/906a3400-520d-4897-94a6-cbb4a3498a62" target="_blank" rel="noopener">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+      Add recipe
+    </a>
+  </div>
+  <div class="chipbar" id="chipBar"></div>
+</header>
+
+<main>
+  <div class="count-row">
+    <span id="countLabel">Loading your recipes…</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyState" hidden>
+    <h2>No recipes match yet</h2>
+    <p>Try a different search or clear the tag filters.</p>
+  </div>
+</main>
+
+<footer class="site-foot">
+  Recipes are added and edited from a <a href="https://claude.ai/code/artifact/906a3400-520d-4897-94a6-cbb4a3498a62" target="_blank" rel="noopener">private Claude tool</a> on demand, then synced here on a schedule.
+</footer>
+
+<div class="overlay" id="detailOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-head">
+      <h2 id="detailTitle" class="display"></h2>
+      <button class="modal-close" id="detailClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot">
+      <a class="btn btn-ghost" id="detailIgLink" target="_blank" rel="noopener">View on Instagram ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = { recipes: [], activeTags: new Set(), search: "" };
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function allTags(){
+    var set = new Set();
+    state.recipes.forEach(function(r){ (r.tags||[]).forEach(function(t){ set.add(t); }); });
+    return Array.from(set).sort();
+  }
+
+  function renderChips(){
+    var bar = document.getElementById("chipBar");
+    var tags = allTags();
+    if(!tags.length){ bar.innerHTML = ""; return; }
+    bar.innerHTML = tags.map(function(t){
+      var active = state.activeTags.has(t);
+      return '<button class="chip" data-tag="'+esc(t)+'" data-active="'+active+'">'+esc(t)+'</button>';
+    }).join("");
+    Array.from(bar.querySelectorAll(".chip")).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var t = btn.getAttribute("data-tag");
+        if(state.activeTags.has(t)) state.activeTags.delete(t); else state.activeTags.add(t);
+        renderChips();
+        renderGrid();
+      });
+    });
+  }
+
+  function matchesFilters(r){
+    if(state.activeTags.size){
+      var rtags = r.tags||[];
+      for(var t of state.activeTags){ if(rtags.indexOf(t) === -1) return false; }
+    }
+    if(state.search){
+      var hay = [r.title, (r.ingredients||[]).join(" "), (r.steps||[]).join(" "), (r.tags||[]).join(" "), r.notes]
+        .join(" ").toLowerCase();
+      if(hay.indexOf(state.search.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
+  var ICON_RULES = [
+    { match: ["noodle","ramen","udon","somen","pasta","dandan"], icon: "🍜" },
+    { match: ["dumpling","gyoza","xiaolongbao","wonton","ravioli","bao"], icon: "🥟" },
+    { match: ["soup","broth","stew"], icon: "🍲" },
+    { match: ["rice","don","bowl","risotto"], icon: "🍚" },
+    { match: ["egg","tamagoyaki","omelette"], icon: "🍳" },
+    { match: ["salad"], icon: "🥗" },
+    { match: ["dessert","cookie","cake","sweet","chocolate"], icon: "🍪" },
+    { match: ["pickle","condiment","sauce"], icon: "🥒" },
+    { match: ["bread","toast","sando"], icon: "🍞" },
+    { match: ["seafood","salmon","shrimp","fish","tuna"], icon: "🍤" },
+    { match: ["beef","steak","tataki"], icon: "🥩" },
+    { match: ["pork","bacon","katsu","tonkatsu"], icon: "🥓" },
+    { match: ["chicken","poulet"], icon: "🍗" },
+    { match: ["apero","appetizer","snack"], icon: "🧉" }
+  ];
+  function iconForRecipe(r){
+    var hay = ((r.title||"") + " " + (r.tags||[]).join(" ")).toLowerCase();
+    for(var i=0;i<ICON_RULES.length;i++){
+      var rule = ICON_RULES[i];
+      for(var j=0;j<rule.match.length;j++){
+        if(hay.indexOf(rule.match[j]) !== -1) return rule.icon;
+      }
+    }
+    return "🍽️";
+  }
+
+  function cardHtml(r){
+    var photo = r.photo
+      ? '<img class="photo" src="'+r.photo+'" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--surface-2);display:block;">'
+      : '<div class="photo-placeholder">'+iconForRecipe(r)+'</div>';
+    var meta = [];
+    if(r.time) meta.push('<span>⏱ '+esc(r.time)+'</span>');
+    if(r.servings) meta.push('<span>🍽 '+esc(r.servings)+'</span>');
+    var tags = (r.tags||[]).slice(0,4).map(function(t){ return '<span class="tag">'+esc(t)+'</span>'; }).join("");
+    var badge = r.isExample ? '<span class="example-badge">Example</span>' : "";
+    var igLink = r.sourceUrl
+      ? '<a class="ig-link" href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'
+        + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>'
+        + (r.sourceAccount ? esc(r.sourceAccount) : "post") + '</a>'
+      : '<span></span>';
+    return (
+      '<div class="card">'
+      + '<button class="card-open" data-id="'+esc(r.id)+'" style="display:contents;">'
+      + photo
+      + '<div class="card-body">'
+      + badge
+      + '<h3>'+esc(r.title || "Untitled recipe")+'</h3>'
+      + (meta.length ? '<div class="meta-row mono">'+meta.join("")+'</div>' : "")
+      + (tags ? '<div class="tag-row">'+tags+'</div>' : "")
+      + '</div>'
+      + '</button>'
+      + '<div class="card-foot">'+igLink+'<span class="mono" style="font-size:0.72rem;color:var(--text-muted);">'+ (r.ingredients ? r.ingredients.length + " ing." : "") +'</span></div>'
+      + '</div>'
+    );
+  }
+
+  function renderGrid(){
+    var filtered = state.recipes.filter(matchesFilters);
+    var grid = document.getElementById("grid");
+    var empty = document.getElementById("emptyState");
+    var count = document.getElementById("countLabel");
+    count.textContent = state.recipes.length
+      ? filtered.length + " of " + state.recipes.length + " recipe" + (state.recipes.length===1?"":"s")
+      : "No recipes yet";
+    if(!filtered.length){
+      grid.innerHTML = "";
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    grid.innerHTML = filtered.map(cardHtml).join("");
+    Array.from(grid.querySelectorAll(".card-open")).forEach(function(btn){
+      btn.addEventListener("click", function(){ openDetail(btn.getAttribute("data-id")); });
+    });
+  }
+
+  function openDetail(id){
+    var r = state.recipes.find(function(x){ return x.id === id; });
+    if(!r) return;
+    document.getElementById("detailTitle").textContent = r.title || "Untitled recipe";
+    var meta = [];
+    if(r.time) meta.push("⏱ " + r.time);
+    if(r.servings) meta.push("🍽 serves " + r.servings);
+    if(r.sourceAccount) meta.push("from " + r.sourceAccount);
+    var body =
+      (meta.length ? '<div class="detail-meta mono">'+meta.map(esc).join(" &nbsp;·&nbsp; ")+'</div>' : "")
+      + (r.ingredients && r.ingredients.length
+          ? '<div class="detail-section"><h4>Ingredients</h4><ul>'+r.ingredients.map(function(i){return '<li>'+esc(i)+'</li>';}).join("")+'</ul></div>'
+          : "")
+      + (r.steps && r.steps.length
+          ? '<div class="detail-section"><h4>Steps</h4><ol>'+r.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ol></div>'
+          : "")
+      + (r.notes ? '<div class="detail-section"><h4>Notes</h4><p class="detail-notes">'+esc(r.notes)+'</p></div>' : "");
+    document.getElementById("detailBody").innerHTML = body || '<p style="color:var(--text-muted);">No details saved for this one yet.</p>';
+    var igLink = document.getElementById("detailIgLink");
+    if(r.sourceUrl){ igLink.href = r.sourceUrl; igLink.style.display = ""; } else { igLink.style.display = "none"; }
+    document.getElementById("detailOverlay").hidden = false;
+  }
+  function closeDetail(){ document.getElementById("detailOverlay").hidden = true; }
+
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  document.getElementById("detailOverlay").addEventListener("click", function(e){ if(e.target === this) closeDetail(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeDetail(); } });
+  document.getElementById("searchInput").addEventListener("input", function(e){
+    state.search = e.target.value;
+    renderGrid();
+  });
+
+  function boot(){
+    fetch("data/recipes.json", {cache:"no-store"})
+      .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then(function(docs){
+        state.recipes = (docs||[]).slice().sort(function(a,b){
+          return (b.addedAt||"").localeCompare(a.addedAt||"");
+        });
+        renderChips();
+        renderGrid();
+      })
+      .catch(function(err){
+        document.getElementById("countLabel").textContent = "Couldn't load recipes";
+        document.getElementById("emptyState").hidden = false;
+        document.getElementById("emptyState").querySelector("h2").textContent = "Couldn't load your recipes";
+        document.getElementById("emptyState").querySelector("p").textContent = String(err && err.message ? err.message : err);
+      });
+  }
+
+  boot();
+})();
+</script>
+
+</body>
+</html>
